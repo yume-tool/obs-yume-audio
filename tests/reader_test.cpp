@@ -91,6 +91,7 @@ struct Writer {
 			ring[(header.write_pos + i) & (header.ring_bytes - 1)] = static_cast<const uint8_t *>(data)[i];
 		Store(header.write_pos, header.write_pos + bytes);
 	}
+	uint64_t Written() const { return *const_cast<const volatile uint64_t *>(&header.write_pos); }
 	// 每个采样写入递增的编号，读取端据此发现缺口和混入的旧数据。
 	uint32_t counter = 0;
 	void Count(uint32_t frames)
@@ -323,7 +324,8 @@ void Stamps()
 
 void Concurrent()
 {
-	// 用最小的环全速写入，让读取端不断被套圈。读出的每一块都必须连续，且只属于一条流。
+	// 用最小的环边写边读。读取端每隔一段时间停下，等写入端绕过一整圈，不依赖机器快慢。
+	// 读出的每一块都必须连续，且只属于一条流。
 	Writer writer(2 * YUME_AUDIO_MAX_CHUNK);
 	RingReader reader;
 	Block block;
@@ -355,6 +357,11 @@ void Concurrent()
 		const uint16_t channels = reader.Current().channels;
 		if (!Consecutive(block, channels, first, next) || (first >= kSixChannelBase) != (channels == 6))
 			++broken;
+		if (blocks % 50 == 0) {
+			const uint64_t lapped = writer.Written() + 2 * writer.header.ring_bytes;
+			while (writer.Written() < lapped && std::chrono::steady_clock::now() < end)
+				std::this_thread::yield();
+		}
 	}
 	stop = true;
 	thread.join();
