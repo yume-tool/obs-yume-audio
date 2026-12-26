@@ -11,8 +11,9 @@
 
 ## 安装
 
-1. 关闭 OBS。
-2. 把 `obs-yume-audio` 文件夹放进 `C:\ProgramData\obs-studio\plugins`，得到 `C:\ProgramData\obs-studio\plugins\obs-yume-audio\bin\64bit\obs-yume-audio.dll`。
+1. 从 [Releases](https://github.com/yume-tool/obs-yume-audio/releases) 下载压缩包并解压。
+2. 关闭 OBS。
+3. 把解压得到的 `obs-yume-audio` 文件夹放进 `C:\ProgramData\obs-studio\plugins`，得到 `C:\ProgramData\obs-studio\plugins\obs-yume-audio\bin\64bit\obs-yume-audio.dll`。
 
 便携版 OBS 不读取上面的目录。把 DLL 放进 OBS 目录下的 `obs-plugins\64bit`，把 `data` 里的内容放进 `data\obs-plugins\obs-yume-audio`。
 
@@ -26,7 +27,9 @@ OBS 和游戏的启动顺序不限，重启游戏后会自动重新连接。没�
 
 游戏输出 6 声道时，副声道和耳机声道是单独分开的，默认只录主声道。需要一并录入时，把“录制内容”改为“全部声道混合”。
 
-声音按游戏交给声卡的时刻对齐，所以会比 OBS 的桌面音频更早，也更贴近画面。仍有偏差时，在 OBS 的“高级音频属性”里调整同步偏移。
+声音按游戏交给声卡的时刻对齐，所以会比 OBS 的桌面音频更早，也更贴近画面。仍有偏差时，在 OBS 的“高级音频设置”里调整同步偏移。
+
+游戏以共享方式输出时，强拍的峰值可能超过 0 dB，录下来会偏响或破音。可以在 OBS 的混音器里把“Yume 游戏声音”调低约 5 dB，或者给它添加“限幅”滤镜。
 
 游戏偶尔会晚一点交出声音。为了不在录像里留下缺口，插件会让 OBS 多缓冲约 0.2 秒声音。直播画面和声音会一起晚这么久，不影响同步。
 
