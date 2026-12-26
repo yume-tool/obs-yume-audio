@@ -1,0 +1,25 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .deps
+          key: obs-${{ hashFiles('cmake/obs.cmake') }}
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config RelWithDebInfo --parallel
+      - run: ctest --test-dir build -C RelWithDebInfo --output-on-failure
+      - run: cmake --install build --config RelWithDebInfo --prefix release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: obs-yume-audio
+          path: release
+          if-no-files-found: error
